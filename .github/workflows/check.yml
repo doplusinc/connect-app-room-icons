@@ -1,0 +1,31 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # The change under review (its icons.json and drawn/ are what gets checked).
+      - uses: actions/checkout@v4
+        with:
+          path: change
+      # On a pull request the checks themselves come from the base branch, so a pull request
+      # cannot weaken them; on main they come from main.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.base_ref || github.ref }}
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -f base/icons.json ]; then
+            node base/tools/check.mjs --root change base/icons.json
+          else
+            node base/tools/check.mjs --root change
+          fi
