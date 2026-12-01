@@ -6,7 +6,8 @@ it ships with the next Do+connect release on iOS and Android.
 ## Rules for every change
 
 - **Add only at the end.** Ids never change. Do not remove, reorder or edit an existing entry:
-  rooms already using it would lose their icon.
+  rooms already using it would lose their icon. (Maintainers may withdraw a drawn symbol; see
+  below.)
 - **Ids run in order**: the next id of each list is the last one + 1.
 - `node tools/check.mjs` must print `=== OK` (Node 22, as the check on GitHub; nothing to install).
 - No logos, brands, flags, religious or political symbols, weapons, drugs, or anything offensive.
@@ -53,10 +54,16 @@ it ships with the next Do+connect release on iOS and Android.
 - Leave `sha256` empty at first: `node tools/check.mjs` prints the value to put there. A merged
   drawing never changes; to improve one, add a new symbol.
 - It is drawn white on a coloured circle about 22 pt wide, so keep it simple and bold.
-- **Your own work only.** Before a pull request with a drawn symbol can be merged, you sign the
-  [Contributor License Agreement](CLA.md): you assign the copyright of the drawing to
-  株式会社 DO PLUS and agree not to exercise your moral rights against it. The CLA Assistant bot
-  asks every contributor to sign once, in a comment on their first pull request (also for a pull
-  request with only emoji or system symbols; signing covers only drawings, and costs nothing
-  otherwise). Your GitHub login stays in `author`; the app
-  itself does not show names.
+- **Your own drawing only.** It must not copy or trace anyone else's work, logo or trademark. A
+  generative-AI tool may help, but check that the result does not look like an existing work.
+  Your GitHub login stays in `author`; the app itself does not show names.
+- A drawing found to copy someone else's work is taken down: its entry stays as
+  `"withdrawn": true` and rooms using it show the default icon from the next app release.
+
+## Licence
+
+Everything here is under [CC0 1.0](LICENSE). By opening a pull request you release your
+contribution under CC0 1.0 too: anyone, including DO PLUS, may use it in any way, and you give up
+your rights in it as far as the law allows. Tick the first box of the pull request template, and
+the second one too if you add a drawn symbol; a pull request without them is not merged (except a
+maintainer's withdrawal, see the README).

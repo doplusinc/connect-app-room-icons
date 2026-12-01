@@ -1,4 +1,4 @@
-# The workflow, the checker and the CLA are reviewed as code, not as icons (DESIGN-rooms §3.6.3).
+# The workflow, the checker and the licence are reviewed as code, not as icons (DESIGN-rooms §3.6.3).
 /.github/ @doplusinc/maintainers
 /tools/ @doplusinc/maintainers
-/CLA.md @doplusinc/maintainers
+/LICENSE @doplusinc/maintainers

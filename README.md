@@ -14,9 +14,10 @@ Want to add something? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rights
 
-Drawn symbols (`drawn/`) are © DO PLUS Inc. (株式会社 DO PLUS), all rights reserved: their
-contributors assigned their copyright to DO PLUS under the [CLA](CLA.md). The rest of
-`icons.json` lists Unicode emoji, the names of Apple's SF Symbols and the names of Google's
+Everything in this repository (`drawn/`, `icons.json`, `tools/`) is released under
+[CC0 1.0](LICENSE): nobody owns it, and anyone may use it in any way. Contributors release their
+contributions under CC0 by opening a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+`icons.json` also lists Unicode emoji, the names of Apple's SF Symbols and the names of Google's
 Material icons; those belong to their owners and are only referred to here.
 
 ## Maintainers: before the repository opens
@@ -25,13 +26,33 @@ Material icons; those belong to their owners and are only referred to here.
 2. Push the first commit (all these files) straight to `main`. The check of a pull request runs the
    checker from `main`, so `main` must have `tools/` first; this push also runs `check` once, so
    it can be picked as a required status.
-3. Install the CLA Assistant app with `CLA.md` (after the lawyer's review) as the agreement, and
-   open one test pull request so its status reports once.
-4. Add a branch ruleset on `main`: require a pull request, the `check` and CLA Assistant
-   statuses, and a code owner's approval. Give yourself a bypass in the ruleset (or add a second
-   code owner): GitHub does not let an author approve their own pull request. The workflow file
-   runs from the pull request itself, so the code-owner approval is what keeps a pull request
-   from changing its own checks (`.github/`, `tools/`, `CLA.md`).
+3. Branch ruleset on `main`: done 2026-11-30. Rules: no deletion or force push, a pull request,
+   the `check` status and one code owner's approval. Bypass: `@doplusinc/maintainers`, in
+   pull-request mode only (GitHub does not let an author approve their own pull request; nobody
+   can push to `main` directly). The workflow file runs from the pull request itself, so the
+   code-owner approval is what keeps a pull request from changing its own checks (`.github/`,
+   `tools/`, `LICENSE`): never use the bypass for a pull request that touches those.
+
+## Maintainers: reviewing a drawn symbol
+
+Merge a contribution only when the first box of the pull request template is ticked, and, for a
+drawn symbol, the second one too; and only when the drawing does not look like a known logo,
+character or someone else's icon.
+
+## Maintainers: taking a drawn symbol down
+
+When a drawing turns out to copy someone else's work (a claim, or found later), a maintainer
+withdraws it in a pull request (the template's boxes do not apply). `tools/check.mjs` accepts a
+withdrawal from anyone, so a reviewer merges one only from a maintainer, and checks that it does
+nothing else:
+
+1. Delete `drawn/<id>.svg`.
+2. Replace its entry in `icons.json` with exactly
+   `{ "id": <id>, "name": "<name>", "withdrawn": true }` — the id and name stay, so neither is
+   ever reused. `tools/check.mjs` allows this change and no other to a merged entry.
+3. Release the apps (release steps below). `tools/sync.mjs` leaves the drawing out and deletes the
+   files an earlier sync wrote for it; a room that uses it then shows the default glyph on its
+   colour. Phones keep the drawing until they install that release.
 
 ## Maintainers: release steps
 

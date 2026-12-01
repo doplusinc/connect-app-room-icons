@@ -105,7 +105,17 @@ unique("symbol", "android", catalogue.symbols, (entry) => String(entry.android).
 checkList("drawn", 1);
 const drawnFolder = join(root, "drawn");
 const strayFiles = new Set(existsSync(drawnFolder) ? readdirSync(drawnFolder).filter((f) => !f.startsWith(".")) : []);
+// A withdrawn drawing (taken down, e.g. on a rights claim) keeps its id and name, so neither is
+// reused, and loses its file: exactly { "id", "name", "withdrawn": true }.
+const isWithdrawn = (entry) => entry.withdrawn !== undefined;
+const withdrawnForm = (entry) => ({ id: entry.id, name: entry.name, withdrawn: true });
 for (const entry of catalogue.drawn) {
+  if (isWithdrawn(entry)) {
+    if (JSON.stringify(entry) !== JSON.stringify(withdrawnForm(entry))) {
+      fail(`drawn ${entry.id}: a withdrawn entry is exactly { "id": ${entry.id}, "name": "${entry.name}", "withdrawn": true }`);
+    }
+    continue;
+  }
   const file = `drawn/${entry.id}.svg`;
   if (entry.file !== file) fail(`drawn ${entry.id}: file must be "${file}"`);
   if (!LOGIN.test(entry.author ?? "")) fail(`drawn ${entry.id}: author must be the contributor's GitHub login`);
@@ -171,6 +181,7 @@ function checkSvg(id, text, size) {
 }
 
 // Append-only against the base branch: nothing removed, nothing changed, additions at the end.
+// The one change allowed: a drawn entry turned into its withdrawn form (and its file deleted).
 if (base) {
   if (base.version !== catalogue.version) fail(`version: changed from ${base.version} to ${catalogue.version}`);
   for (const kind of ["colors", "emoji", "symbols", "drawn"]) {
@@ -178,8 +189,15 @@ if (base) {
     const after = catalogue[kind];
     if (after.length < before.length) fail(`${kind}: entries were removed (ids are never removed)`);
     before.forEach((old, index) => {
-      if (JSON.stringify(old) !== JSON.stringify(after[index])) fail(`${kind} ${old?.id}: an existing entry changed (only additions at the end)`);
+      const now = JSON.stringify(after[index]);
+      if (now === JSON.stringify(old)) return;
+      if (kind === "drawn" && isObject(old) && !isWithdrawn(old) && now === JSON.stringify(withdrawnForm(old))) return;
+      fail(`${kind} ${old?.id}: an existing entry changed (only additions at the end, or a drawn symbol withdrawn)`);
     });
+    // A new entry cannot arrive withdrawn: that would only use up an id and a name.
+    if (kind === "drawn") {
+      for (const entry of after.slice(before.length)) if (isWithdrawn(entry)) fail(`drawn ${entry.id}: a new entry cannot be withdrawn`);
+    }
   }
 }
 
@@ -188,4 +206,5 @@ if (errors.length) {
   console.error(`=== FAILED ${errors.length} problem(s)`);
   process.exit(1);
 }
-console.log(`=== OK ${catalogue.emoji.length} emoji, ${catalogue.symbols.length} symbols, ${catalogue.drawn.length} drawn, ${catalogue.colors.length} colours`);
+const withdrawnCount = catalogue.drawn.filter(isWithdrawn).length;
+console.log(`=== OK ${catalogue.emoji.length} emoji, ${catalogue.symbols.length} symbols, ${catalogue.drawn.length - withdrawnCount} drawn (${withdrawnCount} withdrawn), ${catalogue.colors.length} colours`);
