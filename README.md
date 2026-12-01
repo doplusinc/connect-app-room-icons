@@ -27,11 +27,12 @@ Material icons; those belong to their owners and are only referred to here.
    checker from `main`, so `main` must have `tools/` first; this push also runs `check` once, so
    it can be picked as a required status.
 3. Branch ruleset on `main`: done 2026-11-30. Rules: no deletion or force push, a pull request,
-   the `check` status and one code owner's approval. Bypass: `@doplusinc/maintainers`, in
-   pull-request mode only (GitHub does not let an author approve their own pull request; nobody
-   can push to `main` directly). The workflow file runs from the pull request itself, so the
-   code-owner approval is what keeps a pull request from changing its own checks (`.github/`,
-   `tools/`, `LICENSE`): never use the bypass for a pull request that touches those.
+   the `check` status and one code owner's approval. Bypass: `@doplusinc/maintainers`, always
+   (since 2026-12-01: GitHub does not let an author approve their own pull request, and its merge
+   button never fast-forwards, so a maintainer may push a reviewed branch straight to `main`).
+   The workflow file runs from the pull request itself, so the code-owner approval is what keeps
+   a pull request from changing its own checks (`.github/`, `tools/`, `LICENSE`): never use the
+   bypass for a contributor's pull request that touches those.
 
 ## Maintainers: reviewing a drawn symbol
 
